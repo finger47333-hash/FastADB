@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'"
+    />
+    <meta name="theme-color" content="#0b1020" />
+    <title>FastADB</title>
+    <link rel="icon" href="./assets/fastadb-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script src="./src/renderer.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="FastADB home">
+          <img src="./assets/fastadb-mark.svg" class="brand-mark" alt="" />
+          <span class="brand-name">Fast<span>ADB</span></span>
+        </a>
+        <div class="topbar-center">
+          <span class="eyebrow">ANDROID DEVICE TOOLKIT</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="connection-chip" id="connectionChip" data-state="checking">
+            <span class="status-dot"></span>
+            <span id="connectionChipText">Checking device</span>
+          </span>
+          <button class="icon-button" id="scanButton" type="button" aria-label="Refresh device list" title="Refresh device list">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 7v5h-5M4 17v-5h5" />
+              <path d="M6.1 9a6.5 6.5 0 0 1 10.8-2L20 12M4 12l3.1 5a6.5 6.5 0 0 0 10.8-2" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="page-intro">
+          <div>
+            <p class="overline">DEVICE CONSOLE <span class="overline-line"></span></p>
+            <h1>Android, <span>within reach.</span></h1>
+            <p class="intro-copy">A clear view of your connected device, with the actions you need close at hand.</p>
+          </div>
+          <div class="intro-badge">
+            <span class="intro-badge-icon">01</span>
+            <span>USB DEBUGGING<br /><strong>READY WHEN YOU ARE</strong></span>
+          </div>
+        </section>
+
+        <section class="device-panel panel" aria-labelledby="deviceHeading">
+          <div class="panel-heading">
+            <div class="heading-lockup">
+              <span class="section-index">01</span>
+              <div>
+                <h2 id="deviceHeading">Connected device</h2>
+                <p class="section-subtitle">Live status from Android Debug Bridge</p>
+              </div>
+            </div>
+            <div class="device-heading-actions">
+              <label class="select-label" for="deviceSelect">DEVICE</label>
+              <select id="deviceSelect" aria-label="Select connected device" disabled>
+                <option value="">No device</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="device-card" id="deviceCard" data-state="disconnected">
+            <div class="device-visual">
+              <div class="phone-frame">
+                <div class="phone-camera"></div>
+                <div class="phone-screen">
+                  <span class="screen-spark"></span>
+                  <span class="screen-line screen-line-one"></span>
+                  <span class="screen-line screen-line-two"></span>
+                  <span class="screen-line screen-line-three"></span>
+                </div>
+                <div class="phone-home"></div>
+              </div>
+              <span class="device-orbit orbit-one"></span>
+              <span class="device-orbit orbit-two"></span>
+            </div>
+            <div class="device-info">
+              <div class="device-status-line">
+                <span class="device-status-pill" id="deviceStatusPill" data-state="disconnected">
+                  <span class="status-dot"></span>
+                  <span id="deviceStatusText">Not connected</span>
+                </span>
+                <span class="device-transport" id="deviceTransport">Connect with USB</span>
+              </div>
+              <p class="device-kicker">DEVICE MODEL</p>
+              <h3 id="deviceModel">Waiting for a phone</h3>
+              <p class="device-description" id="deviceDescription">
+                Connect your Android phone with a USB cable, enable USB debugging, then approve the computer on your phone.
+              </p>
+              <div class="device-meta">
+                <span class="meta-icon">↗</span>
+                <span id="manufacturerText">ADB will detect the model automatically</span>
+              </div>
+            </div>
+            <div class="device-card-aside">
+              <span class="aside-label">CONNECTION</span>
+              <strong id="adbConnectionState">Waiting</strong>
+              <span class="aside-sub" id="lastScanText">First scan may download official Android Platform Tools.</span>
+            </div>
+          </div>
+          <div class="tool-progress" id="toolProgress" hidden>
+            <div class="tool-progress-label">
+              <span id="toolProgressText">Preparing Android Platform Tools…</span>
+              <span id="toolProgressPercent"></span>
+            </div>
+            <div class="progress-track"><span id="toolProgressBar"></span></div>
+          </div>
+          <p class="inline-notice" id="deviceNotice" role="status" aria-live="polite">
+            Make sure the phone is unlocked and USB debugging is enabled.
+          </p>
+        </section>
+
+        <section class="actions-panel panel" aria-labelledby="actionsHeading">
+          <div class="panel-heading">
+            <div class="heading-lockup">
+              <span class="section-index">02</span>
+              <div>
+                <h2 id="actionsHeading">Power controls</h2>
+                <p class="section-subtitle">Reboot the selected device into a mode</p>
+              </div>
+            </div>
+            <span class="requires-device"><span class="lock-symbol">⌁</span> Requires an authorized device</span>
+          </div>
+          <div class="action-grid">
+            <button class="action-card action-system" type="button" data-reboot="system" disabled>
+              <span class="action-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v8M6.2 6.7a8 8 0 1 0 11.6 0" />
+                </svg>
+              </span>
+              <span class="action-copy">
+                <strong>Reboot system</strong>
+                <small>Restart Android normally</small>
+              </span>
+              <span class="action-arrow">↗</span>
+            </button>
+            <button class="action-card action-recovery" type="button" data-reboot="recovery" disabled>
+              <span class="action-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5" />
+                  <path d="M4 4v4.5h4.5" />
+                </svg>
+              </span>
+              <span class="action-copy">
+                <strong>Reboot to recovery</strong>
+                <small>Open the recovery environment</small>
+              </span>
+              <span class="action-arrow">↗</span>
+            </button>
+            <button class="action-card action-bootloader" type="button" data-reboot="bootloader" disabled>
+              <span class="action-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 20V5M6 11l6-6 6 6" />
+                  <path d="M5 20h14" />
+                </svg>
+              </span>
+              <span class="action-copy">
+                <strong>Reboot to bootloader</strong>
+                <small>Open the bootloader / fastboot mode</small>
+              </span>
+              <span class="action-arrow">↗</span>
+            </button>
+          </div>
+          <div class="samsung-note">
+            <span class="samsung-note-mark">i</span>
+            <p><strong>Для пользователей Samsung:</strong> убедитесь, что установлен <a href="#" data-external="driver">Samsung USB Driver</a>. Доступность режимов зависит от модели телефона.</p>
+          </div>
+        </section>
+
+        <section class="firmware-panel panel" aria-labelledby="firmwareHeading">
+          <div class="panel-heading">
+            <div class="heading-lockup">
+              <span class="section-index">03</span>
+              <div>
+                <h2 id="firmwareHeading">Firmware download</h2>
+                <p class="section-subtitle">Save a firmware package for the detected model</p>
+              </div>
+            </div>
+            <span class="download-only-badge"><span class="download-icon">↓</span> DOWNLOAD ONLY</span>
+          </div>
+
+          <div class="firmware-layout">
+            <div class="firmware-fields">
+              <label class="field-label" for="firmwareModel">DETECTED MODEL</label>
+              <input id="firmwareModel" class="text-field model-field" type="text" placeholder="Connect a device to detect its model" readonly />
+              <div class="field-row">
+                <div class="field-group field-csc">
+                  <label class="field-label" for="firmwareCsc">REGION / CSC <span>OPTIONAL</span></label>
+                  <input id="firmwareCsc" class="text-field" type="text" maxlength="8" placeholder="e.g. SER" autocomplete="off" />
+                </div>
+                <div class="field-group field-url">
+                  <label class="field-label" for="firmwareUrl">DIRECT HTTPS DOWNLOAD LINK</label>
+                  <input id="firmwareUrl" class="text-field" type="url" placeholder="https://…/firmware.zip" autocomplete="off" />
+                </div>
+              </div>
+              <div class="download-progress" id="downloadProgress" hidden>
+                <div class="tool-progress-label">
+                  <span id="downloadProgressText">Preparing download…</span>
+                  <span id="downloadProgressPercent"></span>
+                </div>
+                <div class="progress-track"><span id="downloadProgressBar"></span></div>
+              </div>
+              <div class="firmware-actions">
+                <button class="primary-button" id="downloadButton" type="button">
+                  <span class="button-download">↓</span>
+                  <span>Download firmware</span>
+                </button>
+                <button class="text-button" id="cancelDownloadButton" type="button" hidden>Cancel</button>
+                <button class="text-button external-link" type="button" data-external="smartswitch">Samsung Smart Switch <span>↗</span></button>
+              </div>
+            </div>
+            <aside class="firmware-callout">
+              <div class="callout-icon">!</div>
+              <div>
+                <strong>Check the exact model and region</strong>
+                <p>Firmware availability varies by model and CSC. FastADB downloads a direct HTTPS link you provide; it does not install or flash firmware.</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <footer class="app-footer">
+          <span><span class="footer-mark">F</span> FASTADB <span class="footer-separator">/</span> LOCAL DEVICE CONTROL</span>
+          <span id="appVersion">WINDOWS DESKTOP</span>
+        </footer>
+      </main>
+    </div>
+
+    <dialog class="confirm-dialog" id="rebootDialog">
+      <div class="dialog-mark">!</div>
+      <p class="overline">CONFIRM DEVICE ACTION</p>
+      <h2 id="confirmTitle">Reboot device?</h2>
+      <p id="confirmDescription">The connected phone will restart.</p>
+      <div class="dialog-actions">
+        <button class="text-button" id="confirmCancel" type="button">Cancel</button>
+        <button class="primary-button" id="confirmReboot" type="button">Reboot</button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
