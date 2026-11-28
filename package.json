@@ -1,0 +1,56 @@
+{
+  "name": "fastadb",
+  "version": "1.0.0",
+  "description": "A focused Windows desktop utility for Android ADB device management",
+  "main": "src/main.cjs",
+  "author": "FastADB",
+  "license": "MIT",
+  "scripts": {
+    "start": "node scripts/generate-icon.cjs && electron .",
+    "test": "node --test",
+    "dist:win": "node scripts/generate-icon.cjs && node scripts/build-windows.cjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.fastadb.desktop",
+    "productName": "FastADB",
+    "asar": true,
+    "npmRebuild": false,
+    "nodeGypRebuild": false,
+    "files": [
+      "index.html",
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "assets",
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/fastadb.ico",
+      "artifactName": "FastADB-${version}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "perMachine": false,
+      "allowElevation": true,
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
